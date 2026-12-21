@@ -1,0 +1,71 @@
+*{box-sizing:border-box}
+body{margin:0;background:#09090b;color:#fafafa;font:16px/1.5 system-ui,sans-serif;color-scheme:dark;accent-color:#0983ff}
+main{width:min(820px,100%);margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:18px 14px}
+header b{font:italic 950 20px system-ui;letter-spacing:-1px}
+header span{background:#8149ed;border-radius:5px;padding:2px 6px;margin-right:3px}
+a{color:#76bdff}
+button,input::file-selector-button{background:#363639;color:white;border:0;border-radius:30px;font:600 14px system-ui;padding:11px 16px;cursor:pointer}
+button:hover,input::file-selector-button:hover{filter:brightness(1.16)}
+button:focus-visible,summary:focus-visible{outline:2px solid #ffc636;outline-offset:2px}
+button:disabled{opacity:.55;cursor:wait}
+#open,.primary,input::file-selector-button{background:#006bd8}
+.primary{padding:14px 20px}
+.hero,.card{border-radius:24px;overflow:hidden}
+.hero{background:linear-gradient(115deg,#402080,#7532d2 60%,#b868fb);position:relative;padding:clamp(20px,5vw,38px) 5% 54px}
+.hero:before{content:"";position:absolute;inset:50% -50% -60%;background:linear-gradient(#ffffff26 1px,transparent 1px),linear-gradient(90deg,#ffffff26 1px,transparent 1px);background-size:44px 28px;transform:perspective(140px) rotateX(50deg)}
+svg{position:absolute;width:40%;right:-3%;top:-31%;transform:rotate(25deg);color:white;opacity:.24}
+h1 span{color:#ffcd42}
+.hero strong{letter-spacing:2px;font-size:12px}
+h1{position:relative;font-size:clamp(36px,8vw,62px);letter-spacing:-.05em;line-height:1;margin:10px 0;font-style:italic}
+.hero p{position:relative;margin:0;font-size:14px}
+.card{background:#212123;margin:20px 0;padding:clamp(14px,3vw,26px)}
+.standings{padding:0;position:relative}
+#error:empty{display:none}
+#error:empty+.standings{margin-top:-32px}
+.standings .row{padding:20px 4%}
+h2{margin:0;letter-spacing:-.04em;font-size:23px}
+small,footer,details,#editor p{color:#bcbcc6;font-size:14px}
+details,#error{padding:0 4%}
+small{text-align:right}
+footer{text-align:center;padding:26px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:0 12px;border-top:1px solid #ffffff0e}
+th{font-size:12px;color:#c8c8cf;background:#2b2b2e;padding-block:10px}
+td:first-child,th:first-child{padding-left:4%}
+td:last-child,th:last-child{padding-right:4%}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td:first-child{white-space:nowrap}
+td span{display:inline-block;text-align:center;width:28px;font-size:13px;color:#aaaab4;margin-left:6px}
+.up{color:#36e4ae}
+.down{color:#ff6880}
+td:nth-child(2){width:48%}
+td button{background:none;width:100%;text-align:left;padding:16px 0;font:inherit;overflow-wrap:anywhere;border-radius:3px}
+td:nth-child(3){color:#bdbdc5}
+td:nth-child(4){color:#ffca29;font-weight:700;border-inline:1px solid #0002}
+.leader td:first-child{box-shadow:inset 3px 0 #ffca29}
+tbody tr:hover{background:#2b2b30}
+tbody tr:has([aria-pressed=true]){background:#0066c9}
+tr:has([aria-pressed=true]) :is(td:nth-child(3),td span){color:white}
+summary{cursor:pointer;font-weight:600}
+label{display:block;font-size:15px;font-weight:600;margin:20px 0 10px}
+input[type=file],textarea{width:100%;display:block;margin:10px 0;border:1px dashed #737380;border-radius:12px;padding:12px;background:#151517;color:white}
+textarea{font:16px/1.7 monospace;resize:vertical}
+img{max-width:100%;display:block;margin:auto}
+#images{max-height:45vh;overflow:auto}
+#error,#editor .bad,#check{color:#ff899b;font-weight:600;overflow-wrap:anywhere}
+#result:not(:empty){background:#123e35;color:#aeffdd;padding:12px}
+@media(max-width:520px){
+  header b{font-size:16px}
+  button{font-size:12px;padding:10px}
+  .hero{border-radius:0}
+  .hero p,small{font-size:12px}
+  h2{font-size:20px}
+  td,th{padding-inline:4px}
+  td span{width:20px;margin-left:2px;font-size:11px}
+  th{font-size:11px}
+  td{font-size:14px}
+  td:nth-child(2){width:auto}
+  td button{padding-block:13px}
+}
