@@ -3,10 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09090b">
-<title>Tweede helft · Winterstand</title>
+<title>Boomers van Dn Boschweg</title>
+<meta name="apple-mobile-web-app-title" content="Boomers">
+<meta name="application-name" content="Boomers">
+<link rel="icon" type="image/png" sizes="512x512" href="boomers.png">
+<link rel="apple-touch-icon" href="boomers.png">
 <link rel="stylesheet" href="stijl.css">
 <main>
-  <header><b><span>WINTER</span>STAND</b></header>
+  <header><img src="boomers.png" width="46" height="46" alt=""><b><span>BOOMERS</span> van Dn Boschweg</b></header>
   <section class="hero">
     <svg viewBox="0 0 240 330" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
       <rect x="5" y="5" width="230" height="320" rx="3"/>
@@ -18,6 +22,11 @@
     <p id="subtitle">Iedereen begint op nul. Ook inhaalwedstrijden tellen mee.</p>
   </section>
   <p role="alert" id="error"></p>
+  <nav aria-label="Weergave">
+    <a href="#ranglijst" id="rankingTab" aria-current="page">Ranglijst</a>
+    <a href="#admin" id="adminTab">Admin</a>
+  </nav>
+  <div id="rankingPanel">
   <section class="card standings">
     <div class="row"><h2>Ranglijst</h2><small id="stamp"></small></div>
     <table hidden id="board">
@@ -31,6 +40,34 @@
     <p>Week toont de officiële rondepunten van Scorito op het moment van de laatste upload. Ze worden niet apart bij de stand opgeteld.</p>
     <p>Actueel Scorito-totaal min het totaal bij de winterstop. Ook punten voor eerder uitgestelde duels tellen mee. Correcties op oude wedstrijden veranderen de stand eveneens. Gelijke scores delen een plek.</p>
   </details>
+  </div>
+  <section class="card" id="editor" hidden>
+    <h2>Nieuwe stand</h2>
+    <p>Je screenshot blijft op dit apparaat. Alleen wie op GitHub <b>stand.json</b> kan vervangen, kan de stand voor iedereen aanpassen.</p>
+    <small id="source"></small>
+    <details>
+      <summary>Andere stand laden voor de positiepijlen</summary>
+      <p>Online gebruikt de app bij het openen de gepubliceerde stand. Werk je lokaal? Laad dan eerst je laatste bestand.</p>
+      <label>Vorige stand laden
+        <input id="restore" type="file" accept=".json">
+      </label>
+    </details>
+    <p>Open <a href="https://www.scorito.com/footballmatchduel/ranking/319/1309895" target="_blank" rel="noopener noreferrer">jullie Scorito-poule ↗</a>. Kies Totaal en gebruik een mobiel screenshot op volledige breedte met de gele totaalpunten en de witte rondepunten rechts.</p>
+    <label>Screenshot(s) lezen op dit apparaat
+      <input id="shots" type="file" multiple accept="image/png,image/jpeg,image/webp">
+    </label>
+    <p id="status" role="status"></p>
+    <div id="images"></div>
+    <form id="review">
+      <label for="scores">Controleer elke regel: naam, totaal (geel) en weekscore (wit)</label>
+      <textarea id="scores" rows="8" placeholder="Team Noord 1.234 408&#10;Team Zuid 985 330" required></textarea>
+      <p id="hint"></p>
+      <div id="check" aria-live="polite"></div>
+      <label><input type="checkbox" id="verified" required> Alle spelers en totalen kloppen.</label>
+      <button class="primary" id="save">Bevestig en download stand.json</button>
+    </form>
+    <p id="result" role="status"></p>
+  </section>
   <footer>Vriendenpoule · Niet verbonden aan Scorito</footer>
 </main>
 <script src="app.js"></script>

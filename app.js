@@ -89,7 +89,7 @@ function rank(players) {
 
 function render(local = false) {
   el("board").hidden = false;
-  if (el("source")) el("source").textContent = `Vergelijk met: ${date(stand.updated)}`;
+  el("source").textContent = `Vergelijk met: ${date(stand.updated)}`;
   el("subtitle").textContent = `${stand.players.length} spelers · Nulmeting ${date(stand.start)}`;
   el("stamp").textContent = `${local ? "Lokaal voorbeeld · " : ""}${date(stand.updated)}`;
   const body = el("board").tBodies[0];
@@ -124,7 +124,6 @@ function render(local = false) {
 function setupEditor() {
   let previews = [];
   el("hint").textContent = `Gebruik dezelfde ${stand.players.length} namen als in de ranglijst. De volgorde maakt niet uit.`;
-  el("editor").hidden = false;
 
   function clearDraft() {
     previews.forEach(url => URL.revokeObjectURL(url));
@@ -286,20 +285,25 @@ function setupEditor() {
 
 }
 
+function showTab() {
+  const admin = location.hash === "#admin";
+  el("rankingPanel").hidden = admin;
+  el("editor").hidden = !admin;
+  el("rankingTab").ariaCurrent = admin ? "false" : "page";
+  el("adminTab").ariaCurrent = admin ? "page" : "false";
+}
+
 async function init() {
-  if (el("editor")) {
-    if (location.protocol !== "file:") {
-      el("error").textContent = "Beheer is alleen lokaal beschikbaar. Open admin.html op je eigen apparaat.";
-      return;
-    }
-    setupEditor();
-  } else if (location.protocol !== "file:") {
+  if (location.protocol !== "file:") {
     const response = await fetch("stand.json",{cache:"no-store"});
     if (!response.ok) throw new Error(`stand.json: HTTP ${response.status}`);
     const data = await response.json();
     if (data !== null) stand = checkBaseline(data);
   }
   render(location.protocol === "file:");
+  setupEditor();
+  window.addEventListener("hashchange", showTab);
+  showTab();
 }
 init().catch(error => {
   el("error").textContent = `Stand niet geladen: ${error.message}. Controleer stand.json en vernieuw de pagina.`;
