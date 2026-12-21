@@ -18,7 +18,9 @@ const baseline = {
     {name:"Rutger Timmer",base:4280,weekly:360}
   ]
 };
-let stand = {...baseline, updated:baseline.start, players:baseline.players.map(p => ({...p,total:p.base}))};
+const initialStand = {...baseline, updated:baseline.start, players:baseline.players.map(p => ({...p,total:p.base}))};
+let stand = initialStand;
+let editorSource;
 
 function validate(data) {
   if (!data || !Array.isArray(data.players) || !data.players.length ||
@@ -89,7 +91,7 @@ function rank(players) {
 
 function render(local = false) {
   el("board").hidden = false;
-  el("source").textContent = `Vergelijk met: ${date(stand.updated)}`;
+  el("source").textContent = `Vergelijk met: ${date((editorSource ?? stand).updated)}`;
   el("subtitle").textContent = `${stand.players.length} spelers · Nulmeting ${date(stand.start)}`;
   el("stamp").textContent = `${local ? "Lokaal voorbeeld · " : ""}${date(stand.updated)}`;
   const body = el("board").tBodies[0];
@@ -135,6 +137,7 @@ function setupEditor() {
   }
 
   el("scores").oninput = () => {
+    editorSource ??= stand;
     el("verified").checked = false;
     el("check").textContent = el("result").textContent = "";
   };
@@ -211,6 +214,7 @@ function setupEditor() {
   el("shots").onchange = async event => {
     const files = [...event.target.files];
     if (!files.length) return;
+    editorSource ??= stand;
     clearDraft();
     busy(true);
     const status = el("status");
@@ -250,13 +254,14 @@ function setupEditor() {
   el("review").onsubmit = event => {
     event.preventDefault();
     try {
-      const next = buildStand(el("scores").value, stand, new Date().toISOString());
+      const next = buildStand(el("scores").value, editorSource ?? stand, new Date().toISOString());
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([JSON.stringify(next,null,2)],{type:"application/json"}));
       link.download = "stand.json";
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
       stand = next;
+      editorSource = undefined;
       clearDraft();
       render(true);
       el("result").textContent = "Download gestart. Bewaar het bestand en vervang stand.json op GitHub om de stand te delen.";
@@ -272,6 +277,7 @@ function setupEditor() {
     try {
       const data = checkBaseline(JSON.parse(await file.text()));
       stand = data;
+      editorSource = data;
       clearDraft();
       render(true);
       el("result").textContent = "Lokale stand geladen. Je kunt nu een nieuw screenshot kiezen.";
@@ -293,18 +299,56 @@ function showTab() {
   el("adminTab").ariaCurrent = admin ? "page" : "false";
 }
 
-async function init() {
-  if (location.protocol !== "file:") {
-    const response = await fetch("stand.json",{cache:"no-store"});
-    if (!response.ok) throw new Error(`stand.json: HTTP ${response.status}`);
-    const data = await response.json();
-    if (data !== null) stand = checkBaseline(data);
-  }
-  render(location.protocol === "file:");
+function init() {
   setupEditor();
-  window.addEventListener("hashchange", showTab);
   showTab();
+  if (location.protocol === "file:") {
+    render(true);
+    window.addEventListener("hashchange", showTab);
+    return;
+  }
+
+  el("editor").inert = true;
+  let published;
+  let loading = false;
+  let timer;
+  async function refresh() {
+    if (loading || document.hidden || (published && !el("editor").hidden)) return;
+    loading = true;
+    try {
+      const response = await fetch("stand.json", {cache:"no-store", signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw new Error(`stand.json: HTTP ${response.status}`);
+      const data = await response.json();
+      const next = data === null ? initialStand : checkBaseline(data);
+      // Keep a local preview until the published standings actually change.
+      const snapshot = JSON.stringify(next);
+      if (snapshot !== published) {
+        published = snapshot;
+        stand = next;
+        render();
+        el("editor").inert = false;
+      }
+      el("error").textContent = "";
+    } catch (error) {
+      const message = published ? "Verversen mislukt. De getoonde stand kan verouderd zijn." : "Stand niet geladen.";
+      el("error").textContent = `${message} ${error.message} We proberen het automatisch opnieuw.`;
+    } finally {
+      loading = false;
+    }
+  }
+
+  function resume() {
+    clearInterval(timer);
+    if (document.hidden) return;
+    refresh();
+    if (el("editor").hidden || !published) timer = setInterval(refresh, 60000);
+  }
+  document.addEventListener("visibilitychange", resume);
+  window.addEventListener("pageshow", event => { if (event.persisted) resume(); });
+  window.addEventListener("hashchange", () => {
+    showTab();
+    resume();
+  });
+  resume();
 }
-init().catch(error => {
-  el("error").textContent = `Stand niet geladen: ${error.message}. Controleer stand.json en vernieuw de pagina.`;
-});
+init();
