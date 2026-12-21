@@ -19,7 +19,6 @@ const baseline = {
   ]
 };
 let stand = {...baseline, updated:baseline.start, players:baseline.players.map(p => ({...p,total:p.base}))};
-let previews = [];
 
 function validate(data) {
   if (!data || !Array.isArray(data.players) || !data.players.length ||
@@ -89,9 +88,8 @@ function rank(players) {
 }
 
 function render(local = false) {
-  el("open").disabled = false;
   el("board").hidden = false;
-  el("hint").textContent = `Gebruik dezelfde ${stand.players.length} namen als in de ranglijst. De volgorde maakt niet uit.`;
+  if (el("source")) el("source").textContent = `Vergelijk met: ${date(stand.updated)}`;
   el("subtitle").textContent = `${stand.players.length} spelers · Nulmeting ${date(stand.start)}`;
   el("stamp").textContent = `${local ? "Lokaal voorbeeld · " : ""}${date(stand.updated)}`;
   const body = el("board").tBodies[0];
@@ -123,172 +121,179 @@ function render(local = false) {
   }
 }
 
-function clearDraft() {
-  previews.forEach(url => URL.revokeObjectURL(url));
-  previews = [];
-  el("images").replaceChildren();
-  el("shots").value = "";
-  el("review").reset();
-  for (const id of ["check","status","result"]) el(id).textContent = "";
-}
-
-function showEditor() {
+function setupEditor() {
+  let previews = [];
+  el("hint").textContent = `Gebruik dezelfde ${stand.players.length} namen als in de ranglijst. De volgorde maakt niet uit.`;
   el("editor").hidden = false;
-  el("editor").scrollIntoView();
-}
-el("open").onclick = showEditor;
-el("close").onclick = () => { el("editor").hidden = true; };
-el("scores").oninput = () => {
-  el("verified").checked = false;
-  el("check").textContent = el("result").textContent = "";
-};
 
-// Locate rows by yellow totals and retain the white names and round scores.
-function prepare(img) {
-  const canvas = document.createElement("canvas");
-  const w = canvas.width = 1000;
-  const h = canvas.height = Math.round(w * img.naturalHeight / img.naturalWidth);
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(img,0,0,w,h);
-  const pixels = ctx.getImageData(0,0,w,h);
-  const rgba = pixels.data;
-  const rows = [];
-  for (let y=0; y<h; y++) {
-    let count = 0;
-    for (let x=0; x<w; x++) {
-      const i = 4*(y*w+x);
-      const yellow = x>675 && x<855 && rgba[i]>110 && rgba[i+1]>100 && rgba[i]>rgba[i+2];
-      // On the selected blue row, antialiased gold edges contain more blue than red.
-      const edge = x>675 && x<855 && rgba[i]>110 && rgba[i+1]>100 && rgba[i+2]>rgba[i];
-      const white = ((x>170 && x<668) || x>855) && Math.min(rgba[i],rgba[i+1],rgba[i+2])>155;
-      if (yellow) count++;
-      rgba[i] = rgba[i+1] = rgba[i+2] = yellow || edge || white ? 0 : 255;
-    }
-    if (count>5) {
-      const last = rows.at(-1);
-      if (!last || y-last.end>20) rows.push({start:y,end:y});
-      else last.end = y;
-    }
+  function clearDraft() {
+    previews.forEach(url => URL.revokeObjectURL(url));
+    previews = [];
+    el("images").replaceChildren();
+    el("shots").value = "";
+    el("review").reset();
+    for (const id of ["check","status","result"]) el(id).textContent = "";
   }
-  ctx.putImageData(pixels,0,0);
-  const bands = rows.filter(row => row.end-row.start>10);
-  if (!bands.length) throw new Error("Geen gele totalen gevonden. Kies een screenshot op volledige breedte.");
-  const strip = document.createElement("canvas");
-  strip.width = 850;
-  strip.height = 86*bands.length;
-  const out = strip.getContext("2d");
-  out.fillStyle = "white";
-  out.fillRect(0,0,strip.width,strip.height);
-  bands.forEach(({start,end},i) => {
-    out.drawImage(canvas,150,Math.round((start+end)/2)-36,strip.width,72,0,86*i+7,strip.width,72);
-  });
-  return strip;
-}
 
-function readLines(text) {
-  return text.split(/\r?\n/).map(line => line.trim()
-    .replace(/^\d+[.)]?\s+(?=\D)/,"")
-    .replace(/\s*(?:punten|pts?|pnt)\.?$/i,"").trim())
-    .filter(line => /\p{L}/u.test(line) && /\s-?\d[\d.]*$/.test(line));
-}
+  el("scores").oninput = () => {
+    el("verified").checked = false;
+    el("check").textContent = el("result").textContent = "";
+  };
 
-async function loadOCR() {
-  if (!window.Tesseract) await new Promise((resolve,reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
-    script.onload = resolve;
-    script.onerror = () => reject(new Error("Kan tekstherkenning niet laden. Controleer je internetverbinding."));
-    document.head.append(script);
-  });
-  return window.Tesseract.createWorker("eng", 1, {
-    workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
-    errorHandler: error => {
-      el("status").className = "bad";
-      el("status").textContent = `Tekstherkenning mislukt: ${error}. Vul de regels handmatig in.`;
+  // Locate rows by yellow totals and retain the white names and round scores.
+  function prepare(img) {
+    const canvas = document.createElement("canvas");
+    const w = canvas.width = 1000;
+    const h = canvas.height = Math.round(w * img.naturalHeight / img.naturalWidth);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img,0,0,w,h);
+    const pixels = ctx.getImageData(0,0,w,h);
+    const rgba = pixels.data;
+    const rows = [];
+    for (let y=0; y<h; y++) {
+      let count = 0;
+      for (let x=0; x<w; x++) {
+        const i = 4*(y*w+x);
+        const yellow = x>675 && x<855 && rgba[i]>110 && rgba[i+1]>100 && rgba[i]>rgba[i+2];
+        // On the selected blue row, antialiased gold edges contain more blue than red.
+        const edge = x>675 && x<855 && rgba[i]>110 && rgba[i+1]>100 && rgba[i+2]>rgba[i];
+        const white = ((x>170 && x<668) || x>855) && Math.min(rgba[i],rgba[i+1],rgba[i+2])>155;
+        if (yellow) count++;
+        rgba[i] = rgba[i+1] = rgba[i+2] = yellow || edge || white ? 0 : 255;
+      }
+      if (count>5) {
+        const last = rows.at(-1);
+        if (!last || y-last.end>20) rows.push({start:y,end:y});
+        else last.end = y;
+      }
     }
-  });
-}
-
-function busy(value) {
-  for (const id of ["shots","restore","scores","verified","save"]) el(id).disabled = value;
-}
-el("shots").onchange = async event => {
-  const files = [...event.target.files];
-  if (!files.length) return;
-  clearDraft();
-  busy(true);
-  const status = el("status");
-  status.className = "";
-  status.textContent = "Tekstherkenning laden…";
-  let worker;
-  try {
-    for (const file of files) {
-      const img = new Image();
-      img.alt = `Screenshot ${previews.length+1}`;
-      img.src = URL.createObjectURL(file);
-      previews.push(img.src);
-      el("images").append(img);
-      await img.decode();
-    }
-    worker = await loadOCR();
-    await worker.setParameters({tessedit_pageseg_mode:"6"});
-    const lines = [];
-    for (const [i,img] of [...el("images").children].entries()) {
-      status.textContent = `Afbeelding ${i+1} van ${files.length} lezen…`;
-      const {data} = await worker.recognize(prepare(img));
-      lines.push(...readLines(data.text));
-    }
-    el("scores").value = lines.join("\n");
-    status.textContent = lines.length
-      ? `${lines.length} regels herkend. Vergelijk ze met de afbeelding en vul ontbrekende spelers aan.`
-      : "Geen volledige regels herkend. Kies een scherpere uitsnede of typ de regels over.";
-  } catch (error) {
-    status.className = "bad";
-    status.textContent = `Lezen mislukt: ${error.message ?? error}. Vul de regels handmatig in.`;
-  } finally {
-    busy(false);
-    if (worker) await worker.terminate();
+    ctx.putImageData(pixels,0,0);
+    const bands = rows.filter(row => row.end-row.start>10);
+    if (!bands.length) throw new Error("Geen gele totalen gevonden. Kies een screenshot op volledige breedte.");
+    const strip = document.createElement("canvas");
+    strip.width = 850;
+    strip.height = 86*bands.length;
+    const out = strip.getContext("2d");
+    out.fillStyle = "white";
+    out.fillRect(0,0,strip.width,strip.height);
+    bands.forEach(({start,end},i) => {
+      out.drawImage(canvas,150,Math.round((start+end)/2)-36,strip.width,72,0,86*i+7,strip.width,72);
+    });
+    return strip;
   }
-};
 
-el("review").onsubmit = event => {
-  event.preventDefault();
-  try {
-    const next = buildStand(el("scores").value, stand, new Date().toISOString());
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(next,null,2)],{type:"application/json"}));
-    link.download = "stand.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-    stand = next;
+  function readLines(text) {
+    return text.split(/\r?\n/).map(line => line.trim()
+      .replace(/^\d+[.)]?\s+(?=\D)/,"")
+      .replace(/\s*(?:punten|pts?|pnt)\.?$/i,"").trim())
+      .filter(line => /\p{L}/u.test(line) && /\s-?\d[\d.]*$/.test(line));
+  }
+
+  async function loadOCR() {
+    if (!window.Tesseract) await new Promise((resolve,reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Kan tekstherkenning niet laden. Controleer je internetverbinding."));
+      document.head.append(script);
+    });
+    return window.Tesseract.createWorker("eng", 1, {
+      workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
+      errorHandler: error => {
+        el("status").className = "bad";
+        el("status").textContent = `Tekstherkenning mislukt: ${error}. Vul de regels handmatig in.`;
+      }
+    });
+  }
+
+  function busy(value) {
+    for (const id of ["shots","restore","scores","verified","save"]) el(id).disabled = value;
+  }
+  el("shots").onchange = async event => {
+    const files = [...event.target.files];
+    if (!files.length) return;
     clearDraft();
-    render(true);
-    el("result").textContent = "Download gestart. Bewaar het bestand en vervang stand.json op GitHub om de stand te delen.";
-  } catch (error) {
-    el("check").textContent = error.message;
-  }
-};
+    busy(true);
+    const status = el("status");
+    status.className = "";
+    status.textContent = "Tekstherkenning laden…";
+    let worker;
+    try {
+      for (const file of files) {
+        const img = new Image();
+        img.alt = `Screenshot ${previews.length+1}`;
+        img.src = URL.createObjectURL(file);
+        previews.push(img.src);
+        el("images").append(img);
+        await img.decode();
+      }
+      worker = await loadOCR();
+      await worker.setParameters({tessedit_pageseg_mode:"6"});
+      const lines = [];
+      for (const [i,img] of [...el("images").children].entries()) {
+        status.textContent = `Afbeelding ${i+1} van ${files.length} lezen…`;
+        const {data} = await worker.recognize(prepare(img));
+        lines.push(...readLines(data.text));
+      }
+      el("scores").value = lines.join("\n");
+      status.textContent = lines.length
+        ? `${lines.length} regels herkend. Vergelijk ze met de afbeelding en vul ontbrekende spelers aan.`
+        : "Geen volledige regels herkend. Kies een scherpere uitsnede of typ de regels over.";
+    } catch (error) {
+      status.className = "bad";
+      status.textContent = `Lezen mislukt: ${error.message ?? error}. Vul de regels handmatig in.`;
+    } finally {
+      busy(false);
+      if (worker) await worker.terminate();
+    }
+  };
 
-el("restore").onchange = async event => {
-  const file = event.target.files[0];
-  if (!file) return;
-  busy(true);
-  try {
-    const data = checkBaseline(JSON.parse(await file.text()));
-    stand = data;
-    clearDraft();
-    render(true);
-    el("result").textContent = "Lokale stand geladen. Je kunt nu een nieuw screenshot kiezen.";
-  } catch (error) {
-    el("check").textContent = `Import mislukt: ${error.message}`;
-  } finally {
-    event.target.value = "";
-    busy(false);
-  }
-};
+  el("review").onsubmit = event => {
+    event.preventDefault();
+    try {
+      const next = buildStand(el("scores").value, stand, new Date().toISOString());
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(next,null,2)],{type:"application/json"}));
+      link.download = "stand.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      stand = next;
+      clearDraft();
+      render(true);
+      el("result").textContent = "Download gestart. Bewaar het bestand en vervang stand.json op GitHub om de stand te delen.";
+    } catch (error) {
+      el("check").textContent = error.message;
+    }
+  };
+
+  el("restore").onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    busy(true);
+    try {
+      const data = checkBaseline(JSON.parse(await file.text()));
+      stand = data;
+      clearDraft();
+      render(true);
+      el("result").textContent = "Lokale stand geladen. Je kunt nu een nieuw screenshot kiezen.";
+    } catch (error) {
+      el("check").textContent = `Import mislukt: ${error.message}`;
+    } finally {
+      event.target.value = "";
+      busy(false);
+    }
+  };
+
+}
 
 async function init() {
-  if (location.protocol !== "file:") {
+  if (el("editor")) {
+    if (location.protocol !== "file:") {
+      el("error").textContent = "Beheer is alleen lokaal beschikbaar. Open admin.html op je eigen apparaat.";
+      return;
+    }
+    setupEditor();
+  } else if (location.protocol !== "file:") {
     const response = await fetch("stand.json",{cache:"no-store"});
     if (!response.ok) throw new Error(`stand.json: HTTP ${response.status}`);
     const data = await response.json();

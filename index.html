@@ -6,7 +6,7 @@
 <title>Tweede helft · Winterstand</title>
 <link rel="stylesheet" href="stijl.css">
 <main>
-  <header><b><span>WINTER</span>STAND</b><button id="open" disabled>+ Stand bijwerken</button></header>
+  <header><b><span>WINTER</span>STAND</b></header>
   <section class="hero">
     <svg viewBox="0 0 240 330" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3">
       <rect x="5" y="5" width="230" height="320" rx="3"/>
@@ -27,32 +27,10 @@
   </section>
   <details>
     <summary>Hoe tellen de punten?</summary>
-    <p>Tik op een speler om de rij te markeren. De pijlen tonen het verschil in positie met de vorige geladen stand. Laad lokaal eerst je vorige stand om de posities te vergelijken.</p>
+    <p>Tik op een speler om de rij te markeren. De pijlen tonen het verschil in positie met de vorige stand.</p>
     <p>Week toont de officiële rondepunten van Scorito op het moment van de laatste upload. Ze worden niet apart bij de stand opgeteld.</p>
     <p>Actueel Scorito-totaal min het totaal bij de winterstop. Ook punten voor eerder uitgestelde duels tellen mee. Correcties op oude wedstrijden veranderen de stand eveneens. Gelijke scores delen een plek.</p>
   </details>
-  <section class="card" id="editor" hidden>
-    <div class="row"><h2>Nieuwe stand</h2><button id="close">Sluiten</button></div>
-    <p>Open <a href="https://www.scorito.com/footballmatchduel/ranking/319/1309895" target="_blank" rel="noopener noreferrer">jullie Scorito-poule ↗</a>. Kies Totaal en gebruik een mobiel screenshot op volledige breedte met de gele totaalpunten en de witte rondepunten rechts. Je kunt meerdere afbeeldingen kiezen.</p>
-    <label>Screenshot(s) lezen op dit apparaat
-      <input id="shots" type="file" multiple accept="image/png,image/jpeg,image/webp">
-    </label>
-    <p id="status" role="status"></p>
-    <div id="images"></div>
-    <form id="review">
-      <label for="scores">Controleer elke regel: naam, totaal (geel) en weekscore (wit)</label>
-      <textarea id="scores" rows="8" placeholder="Team Noord 1.234 408&#10;Team Zuid 985 330" required></textarea>
-      <p id="hint"></p>
-      <div id="check" aria-live="polite"></div>
-      <label><input type="checkbox" id="verified" required> Alle spelers en totalen kloppen.</label>
-      <button class="primary" id="save">Bevestig en download stand.json</button>
-    </form>
-    <p id="result" role="status"></p>
-    <p>Alleen een lokaal voorbeeld tot je <b>stand.json</b> vervangt in je eigen GitHub Pages-repository. Gebruik alleen namen die openbaar mogen zijn. Deel geen screenshots.</p>
-    <label>Verder met een eerder opgeslagen stand.json
-      <input id="restore" type="file" accept=".json">
-    </label>
-  </section>
   <footer>Vriendenpoule · Niet verbonden aan Scorito</footer>
 </main>
 <script src="app.js"></script>

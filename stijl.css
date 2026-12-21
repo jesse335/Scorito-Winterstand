@@ -10,7 +10,7 @@ button,input::file-selector-button{background:#363639;color:white;border:0;borde
 button:hover,input::file-selector-button:hover{filter:brightness(1.16)}
 button:focus-visible,summary:focus-visible{outline:2px solid #ffc636;outline-offset:2px}
 button:disabled{opacity:.55;cursor:wait}
-#open,.primary,input::file-selector-button{background:#006bd8}
+.primary,input::file-selector-button{background:#006bd8}
 .primary{padding:14px 20px}
 .hero,.card{border-radius:24px;overflow:hidden}
 .hero{background:linear-gradient(115deg,#402080,#7532d2 60%,#b868fb);position:relative;padding:clamp(20px,5vw,38px) 5% 54px}
@@ -23,7 +23,7 @@ h1{position:relative;font-size:clamp(36px,8vw,62px);letter-spacing:-.05em;line-h
 .card{background:#212123;margin:20px 0;padding:clamp(14px,3vw,26px)}
 .standings{padding:0;position:relative}
 #error:empty{display:none}
-#error:empty+.standings{margin-top:-32px}
+#error:empty+.card{margin-top:-32px;position:relative}
 .standings .row{padding:20px 4%}
 h2{margin:0;letter-spacing:-.04em;font-size:23px}
 small,footer,details,#editor p{color:#bcbcc6;font-size:14px}
