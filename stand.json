@@ -1,1 +1,14 @@
-null
+{
+  "start": "2026-12-21T15:06:00+01:00",
+  "updated": "2027-01-17T22:30:00+01:00",
+  "players": [
+    {"name":"MB","base":6014,"total":6744,"weekly":340,"previousPlace":2},
+    {"name":"DB","base":5792,"total":6462,"weekly":260,"previousPlace":1},
+    {"name":"Willy’s nacho’s","base":5760,"total":6460,"weekly":380,"previousPlace":5},
+    {"name":"Teun","base":5708,"total":6358,"weekly":350,"previousPlace":6},
+    {"name":"Tycho-444","base":5678,"total":6378,"weekly":360,"previousPlace":4},
+    {"name":"Jesse335","base":5566,"total":6386,"weekly":450,"previousPlace":3},
+    {"name":"Van bronckhorst","base":5416,"total":5996,"weekly":320,"previousPlace":8},
+    {"name":"Rutger Timmer","base":4280,"total":4830,"weekly":270,"previousPlace":7}
+  ]
+}
